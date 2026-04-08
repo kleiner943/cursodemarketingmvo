@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Método MVO | Máquina de Ventas Online · Kleiner Suarez</title>
+    <meta name="description" content="El sistema que usa Kleiner Suarez para manejar 4 marcas sin caos. Automatiza tus ventas y recupera tu libertad.">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #050505;
+            color: #ffffff;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* ANIMACIONES */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        @keyframes shine-text { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+        @keyframes borderPulse { 0%, 100% { border-color: #d4af37; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); } 50% { border-color: #fff; box-shadow: 0 0 50px rgba(212, 175, 55, 0.7); } }
+        @keyframes btnGoldPulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); } 50% { transform: scale(1.03); box-shadow: 0 0 0 25px rgba(212, 175, 55, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); } }
+
+        .animate-up { animation: fadeInUp 0.8s ease forwards; opacity: 0; }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #0f0f0f 50%, #050505 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 20px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content { max-width: 1000px; position: relative; z-index: 2; }
+
+        .badge-exclusivo {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff006e, #8338ec);
+            color: #fff;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            animation: pulse-badge 2s ease-in-out infinite;
+            box-shadow: 0 5px 20px rgba(255, 0, 110, 0.4);
+        }
+
+        @keyframes pulse-badge { 0%, 100% { transform: scale(1); box-shadow: 0 5px 20px rgba(255, 0, 110, 0.4); } 50% { transform: scale(1.05); box-shadow: 0 8px 30px rgba(255, 0, 110, 0.6); } }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #d4af37, #fff, #d4af37, #fff, #d4af37);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shine-text 4s linear infinite;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle { font-size: 1.5rem; color: #bbb; max-width: 800px; margin: 0 auto 30px; position: relative; z-index: 1; line-height: 1.4; }
+        .hero-highlight { color: #d4af37; font-weight: 700; }
+
+        .price-box {
+            background: linear-gradient(145deg, #111, #1a1a1a);
+            border-radius: 30px;
+            padding: 35px 50px;
+            display: inline-block;
+            margin: 30px 0;
+            border: 2px solid #d4af37;
+            animation: borderPulse 2s ease-in-out infinite;
+        }
+
+        .price-old { font-size: 1.8rem; color: #666; text-decoration: line-through; margin-right: 20px; }
+        .price-new { font-size: 3.5rem; font-weight: 800; color: #d4af37; }
+        .price-discount { display: inline-block; background: linear-gradient(135deg, #ff006e, #8338ec); color: #fff; padding: 8px 20px; border-radius: 30px; font-size: 1rem; font-weight: 700; margin-left: 15px; }
+
+        .btn-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(90deg, #d4af37, #b8960c);
+            color: #000;
+            padding: 22px 55px;
+            border-radius: 60px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.5);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .btn-cta:hover {
+            background: linear-gradient(90deg, #fff, #d4af37);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(212, 175, 55, 0.8);
+        }
+
+        /* CASILLA VIDEO VSL */
+        .vsl-section {
+            background: linear-gradient(145deg, #0a0a0a, #050505);
+            padding: 80px 20px;
+            text-align: center;
+            border-top: 3px solid #d4af37;
+            border-bottom: 3px solid #d4af37;
+            margin-bottom: 60px;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid #d4af37;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.3);
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+        }
+
+        /* NAV */
+        .nav-sticky {
+            position: sticky; top: 0;
+            background: rgba(5, 5, 5, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 18px 0; z-index: 100;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; gap: 50px; flex-wrap: wrap; padding: 0 20px; }
+        .nav-container a { color: #aaa; text-decoration: none; font-size: 0.95rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; transition: color 0.3s; }
+        .nav-container a:hover { color: #d4af1; }
+
+        /* SECCIONES */
+        .container { max-width: 1200px; margin: 0 auto; padding: 90px 20px; }
+        .section-title {
+            font-family: 'Playfair Display', serif; font-size: 3rem; color: #d4af37; text-align: center; margin-bottom: 25px; position: relative;
+        }
+        .section-title::after { content: ''; display: block; width: 120px; height: 4px; background: linear-gradient(90deg, transparent, #d4af37, transparent); margin: 25px auto 0; }
+        .section-subtitle { text-align: center; color: #888; margin-bottom: 50px; font-size: 1.1rem; margin-top: 20px; }
+
+        /* BENEFICIOS */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 35px;
+            margin-top: 50px;
+        }
+
+        .benefit-card {
+            background: linear-gradient(145deg, #111, #1a1a1a);
+            border-radius: 25px; padding: 40px 30px;
+            text-align: center; border: 2px solid #333;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: #d4af37;
+            box-shadow: 0 25px 50px rgba(212, 175, 55, 0.2);
+        }
+
+        .benefit-icon { font-size: 3.5rem; margin-bottom: 25px; }
+        .benefit-card h3 { color: #d4af37; margin-bottom: 18px; font-size: 1.5rem; }
+        .benefit-card p { color: #bbb; line-height: 1.7; font-size: 1rem; }
+
+        /* DESAFÍO */
+        .desafio-section {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            border-top: 3px solid #d4af37;
+            border-bottom: 3px solid #d4af37;
+        }
+
+        .desafio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 50px; }
+
+        .desafio-card {
+            background: linear-gradient(145deg, #111, #0a0a0a);
+            border-radius: 20px; padding: 35px 25px;
+            text-align: center; border: 2px solid #333; transition: all 0.3s ease;
+        }
+
+        .desafio-card:hover { border-color: #d4af37; transform: translateY(-8px); }
+        .desafio-episodio { font-size: 2.2rem; font-weight: 800; color: #d4af37; margin-bottom: 15px; }
+        .desafio-card h4 { color: #fff; margin-bottom: 18px; font-size: 1.2rem; }
+        .desafio-card p { color: #999; font-size: 0.95rem; margin-bottom: 25px; line-height: 1.6; }
+
+        /* TESTIMONIO */
+        .testimonial {
+            background: linear-gradient(145deg, #111, #1a1a1a);
+            border-radius: 25px; padding: 50px; text-align: center;
+            max-width: 900px; margin: 50px auto; border-left: 5px solid #d4af37;
+        }
+
+        .testimonial-text { font-size: 1.3rem; color: #ddd; font-style: italic; margin-bottom: 25px; line-height: 1.8; }
+        .testimonial-author { color: #d4af37; font-weight: 800; font-size: 1.1rem; }
+
+        /* GARANTÍA */
+        .garantia { text-align: center; padding: 80px 20px; background: linear-gradient(145deg, #0a0a0a, #050505); border-top: 1px solid #333; }
+        .garantia-icon { font-size: 5rem; margin-bottom: 25px; }
+        .garantia h3 { font-size: 2rem; color: #d4af37; margin-bottom: 20px; }
+        .garantia p { color: #aaa; max-width: 650px; margin: 20px auto; font-size: 1.05rem; }
+
+        /* FAQ */
+        .faq-grid { max-width: 900px; margin: 0 auto; }
+        .faq-item {
+            background: linear-gradient(145deg, #111, #1a1a1a);
+            border-radius: 18px; padding: 28px; margin-bottom: 22px; border: 2px solid #333; transition: all 0.3s;
+        }
+        .faq-item:hover { border-color: #d4af37; }
+        .faq-question { font-weight: 800; color: #d4af37; margin-bottom: 12px; font-size: 1.2rem; }
+        .faq-answer { color: #bbb; line-height: 1.7; font-size: 1rem; }
+
+        /* CTA FINAL */
+        .cta-final {
+            background: linear-gradient(135deg, #0a0a0a, #050505);
+            text-align: center; padding: 90px 20px;
+            border-top: 3px solid #d4af37;
+        }
+        .cta-final h2 { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: #d4af37; margin-bottom: 25px; }
+        .cta-final p { color: #bbb; margin-bottom: 40px; max-width: 700px; margin-left: auto; margin-right: auto; font-size: 1.1rem; }
+        .final-price-box { display: inline-block; margin-bottom: 35px; }
+        .final-price-box .price-old { font-size: 1.8rem; color: #666; text-decoration: line-through; margin-right: 15px; }
+        .final-price-box .price-new { font-size: 4rem; font-weight: 800; color: #d4af37; }
+        .final-price-box .price-discount { display: inline-block; background: linear-gradient(135deg, #ff006e, #8338ec); color: #fff; padding: 8px 20px; border-radius: 30px; font-size: 1rem; font-weight: 700; margin-left: 15px; }
+
+        /* FOOTER */
+        footer { background: #050505; padding: 70px 20px 50px; text-align: center; border-top: 2px solid #333; }
+        .footer-brand { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: #d4af37; margin-bottom: 10px; }
+        .footer-links { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin: 35px 0; }
+        .footer-links a { color: #777; text-decoration: none; font-size: 1rem; transition: color 0.3s; }
+        .footer-links a:hover { color: #d4af37; }
+        footer > p { color: #555; font-size: 0.85rem; margin-top: 20px; }
+
+        /* BOTÓN FLOTANTE */
+        .whatsapp-float {
+            position: fixed; bottom: 30px; right: 30px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: #fff; width: 65px; height: 65px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 2.2rem; text-decoration: none;
+            box-shadow: 0 5px 25px rgba(37, 211, 102, 0.5);
+            transition: all 0.3s ease; z-index: 1000;
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+        .whatsapp-float:hover { transform: scale(1.15) rotate(10deg); box-shadow: 0 8px 35px rgba(37, 211, 102, 0.7); }
+
+        /* RESPONSIVE: LISTO PARA IPHONE Y ANDROID */
+        @media (max-width: 768px) {
+            .hero { padding: 60px 20px 40px; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero-subtitle { font-size: 1.1rem; }
+            .price-old { font-size: 1.2rem; }
+            .price-new { font-size: 2rem; }
+            .btn-cta { padding: 16px 30px; font-size: 1.1rem; }
+            .section-title { font-size: 2.2rem; }
+            .benefits-grid { grid-template-columns: 1fr; }
+            .desafio-grid { grid-template-columns: 1fr; }
+            .faq-grid { padding: 0 10px; }
+            .cta-final h2 { font-size: 2rem; }
+            .final-price-box .price-new { font-size: 2.5rem; }
+            .footer-links { gap: 20px; }
+            .whatsapp-float { width: 55px; height: 55px; font-size: 1.8rem; bottom: 20px; right: 20px; }
+            .vsl-section { padding: 40px 10px; margin-bottom: 40px; }
+            .container { padding: 60px 10px; }
+            .garantia { padding: 50px 15px; }
+            .testimonial { margin: 0 10px; padding: 30px 20px; }
+            .price-box { padding: 25px 30px; }
+            .price-box .price-new { font-size: 2rem; }
+            .price-box .price-old { font-size: 1.2rem; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR DE OFERTA -->
+    <div style="background: linear-gradient(90deg, #d4af37, #b8960c); color: #000; text-align: center; padding: 12px; font-weight: 800; font-size: 0.9rem; letter-spacing: 1px;">
+        🔥 OFERTA ESPECIAL: 51% DESCUENTO - SOLO $47 🔥
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="badge-exclusivo animate-up">💎 EXCLUSIVO 💎</div>
+            <h1 class="animate-up" style="animation-delay: 0.1s;">MÉTODO MVO</h1>
+            <p class="hero-subtitle animate-up" style="animation-delay: 0.2s;">
+                La <span class="hero-highlight">MÁQUINA DE VENTAS ONLINE</span><br>
+                que me permite manejar <span class="hero-highlight">4 MARCAS SIN CAOS</span><br>
+                mientras recupero mi libertad
+            </p>
+            <div class="price-box animate-up" style="animation-delay: 0.3s;">
+                <span class="price-old">$97 USD</span>
+                <span class="price-new">$47 USD</span>
+                <span class="price-discount">-51% 🔥</span>
+            </div>
+            <div class="animate-up" style="animation-delay: 0.4s;">
+                <a href="https://go.hotmart.com/R100012515R?ap=3c8d" class="btn-cta">🚀 QUIERO ACCEDER AHORA 🚀</a>
+            </div>
+            <p style="margin-top: 30px; color: #888; font-size: 0.9rem;" class="animate-up">
+                ✅ Pago 100% seguro · Acceso inmediato · Garantía Hotmart 7 días
+            </p>
+        </div>
+    </section>
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+    <nav class="nav-sticky">
+        <div class="nav-container">
+            <a href="#video">Ver Video VSL</a>
+            <a href="#beneficios">Beneficios</a>
+            <a href="#desafio">Desafío Gratis</a>
+            <a href="#faq">FAQ</a>
+            <a href="#comprar">Comprar</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- SECCIÓN VIDEO VSL -->
+        <section id="video" class="vsl-section">
+            <h2 class="section-title">Mira el Video Completo</h2>
+            <p class="section-subtitle">Descubre por qué el Método MVO cambió mi forma de emprender y cómo puede transformar tu negocio</p>
+            
+            <div class="video-wrapper">
+                <iframe src="https://maquinadeventasonline.com/vsl-pedro-afilaidos/?ref=R100012515R" title="Video Método MVO" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <!-- SECCIÓN BENEFICIOS -->
+        <section id="beneficios" style="background: linear-gradient(145deg, #0a0a0a, #050505);">
+            <div class="container">
+                <h2 class="section-title">Lo que vas a lograr</h2>
+                <p class="section-subtitle">Resultados reales, no teoría</p>
+                
+                <div class="benefits-grid">
+                    <div class="benefit-card animate-up">
+                        <div class="benefit-icon">🚀</div>
+                        <div>
+                            <h3>Embudos que Venden</h3>
+                            <p>Aprende a construir secuencias automatizadas que convierten visitantes en clientes mientras duermes.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-card animate-up" style="animation-delay: 0.1s;">
+                        <div class="benefit-icon">🤳</div>
+                        <div>
+                            <h3>IA en WhatsApp</h3>
+                            <p>Configura asistentes virtuales que responden, agendan y venden por ti 24/7.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-card animate-up" style="animation-delay: 0.2s;">
+                        <div class="benefit-icon">📈</div>
+                        <div>
+                            <h3>Escalabilidad</h3>
+                            <p>Duplica tus ingresos sin duplicar tu tiempo de trabajo. El sistema escala por ti.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-card animate-up" style="animation-delay: 0.3s;">
+                        <div class="benefit-icon">🏆</div>
+                        <div>
+                            <h3>Método Probado</h3>
+                            <p>El mismo sistema que uso para K95TATTOO, JK Studio, MVO y Salud por el Café.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DESAFÍO GRATIS -->
+        <section id="desafio" class="desafio-section">
+            <div class="container">
+                <h2 class="section-title">🧠 ¿Quieres probar antes de comprar?</h2>
+                <p class="section-subtitle">Accede GRATIS al Desafío de 3 episodios y descubre el poder del MVO</p>
+                
+                <div class="desafio-grid">
+                    <div class="desafio-card">
+                        <div class="desafio-episodio">🎬 Episodio 1</div>
+                        <h4>Los fundamentos de la automatización</h4>
+                        <p>Descubre por qué la mayoría de emprendedores pierden tiempo y cómo evitarlo.</p>
+                        <a href="https://go.hotmart.com/R100012515R?ap=216d" class="btn" style="max-width: 250px; margin: 0 auto; display: block;">Ver Episodio 1 →</a>
+                    </div>
+                    <div class="desafio-card">
+                        <div class="desafio-episodio">🎬 Episodio 2</div>
+                        <h4>Configura tu primera máquina de ventas</h4>
+                        <p>Paso a paso para tener tu primer embudo funcionando en menos de 1 hora.</p>
+                        <a href="https://go.hotmart.com/R100012515R?ap=ef35" class="btn" style="max-width: 250px; margin: 0 auto; display: block;">Ver Episodio 2 →</a>
+                    </div>
+                    <div class="desafio-card">
+                        <div class="desafio-episodio">🎬 Episodio 3</div>
+                        <h4>Escala sin caos</h4>
+                        <p>Cómo manejar múltiples marcas sin perder la cabeza (como hago yo).</p>
+                        <a href="https://go.hotmart.com/R100012515R?ap=d5a1" class="btn" style="max-width: 250px; margin: 0 auto; display: block;">Ver Episodio 3 →</a>
+                    </div>
+                </div>
+                <p style="text-align: center; color: #888; margin-top: 50px; font-size: 1rem;">
+                    🎁 Los 3 episodios son GRATIS. Sin compromiso. Si te gusta, después decides.
+                </p>
+            </div>
+        </section>
+
+        <!-- TESTIMONIO -->
+        <section style="background: #050505;">
+            <div class="container">
+                <div class="testimonial animate-up">
+                    <div class="testimonial-text">
+                        "Antes manejaba 2 marcas y estaba colapsado. Con el Método MVO ahora tengo 4 marcas activas, facturo más y trabajo menos. Es un antes y después."
+                    </div>
+                    <div class="testimonial-author">— Kleiner Suarez, Arquitecto de Transformaciones</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GARANTÍA -->
+        <section class="garantia">
+            <div class="garantia-icon">🛡️</div>
+            <h3>Garantía Hotmart de 7 Días</h3>
+            <p>Si en 7 días no estás 100% satisfecho, Hotmart te devuelve tu dinero. Sin preguntas, sin papeleos.</p>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <div class="container">
+                <h2 class="section-title">Preguntas Frecuentes</h2>
+                <p class="section-subtitle">Resuelve tus dudas</p>
+                <div class="faq-grid">
+                    <div class="faq-item animate-up">
+                        <div class="faq-question">❓ ¿Necesito conocimientos técnicos?</div>
+                        <div class="faq-answer">No. El método está diseñado para que cualquier emprendedor, sin importar su nivel técnico, pueda implementarlo paso a paso.</div>
+                    </div>
+                    <div class="faq-item animate-up" style="animation-delay: 0.1s;">
+                        <div class="faq-question">❓ ¿Cuánto tiempo toma ver resultados?</div>
+                        <div class="faq-answer">Depende de cada persona, pero muchos alumnos ven sus primeras ventas automatizadas en los primeros 7-14 días.</div>
+                    </div>
+                    <div class="faq-item animate-up" style="animation-delay: 0.2s;">
+                        <div class="faq-question">❓ ¿Incluye soporte?</div>
+                        <div class="faq-answer">Sí, acceso a comunidad privada donde resuelves dudas y compartes experiencias con otros emprendedores.</div>
+                    </div>
+                    <div class="faq-item animate-up" style="animation-delay: 0.3s;">
+                        <div class="faq-question">❓ ¿Puedo pagar con tarjeta de débito/crédito?</div>
+                        <div class="faq-answer">Sí, Hotmart acepta todas las tarjetas (Visa, Mastercard, American Express) y también PayPal.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA FINAL -->
+        <section class="cta-final">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2.8rem; color: #d4af37; margin-bottom: 25px;">¿Listo para transformar tu negocio?</h2>
+            <p>Únete a los emprendedores que ya están usando el Método MVO para automatizar sus ventas y recuperar su libertad.</p>
+            
+            <div class="final-price-box">
+                <span class="price-old">$97 USD</span>
+                <span class="price-new">$47 USD</span>
+                <span class="price-discount">-51% 🔥</span>
+            </div>
+            <div>
+                <a href="https://go.hotmart.com/R100012515R?ap=3c8d" class="btn-cta" style="display: inline-flex;">🚀 QUIERO MI ACCESO AHORA 🚀</a>
+            </div>
+            <p style="margin-top: 35px; color: #888; font-size: 0.9rem;">
+                🔒 Pago 100% seguro por Hotmart · Acceso inmediato · 7 días de garantía
+            </p>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="footer-brand">Kleiner Suarez</div>
+        <div style="color: #aaa; margin-bottom: 40px; font-size: 1.1em; letter-spacing: 2px; text-transform: uppercase;">Arquitecto de Transformaciones</div>
+        <div class="footer-links">
+            <a href="https://instagram.com/k95tatto" target="_blank">K95TATTOO</a>
+            <a href="https://instagram.com/jkstudiomb" target="_blank">JK Studio MB</a>
+            <a href="https://instagram.com/kleinersuarez" target="_blank">@kleinersuarez</a>
+        </div>
+        <p>© 2026 Kleiner Suarez · Guayaquil, Ecuador</p>
+    </footer>
+
+    <a href="https://wa.me/593985037366?text=Hola!%20Vengo%20de%20la%20web%20y%20quiero%20el%20Método%20MVO" class="whatsapp-float" target="_blank" title="¿Dudas? Escríbeme">
+        💬
+    </a>
+
+</body>
+</html>
